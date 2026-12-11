@@ -20,3 +20,23 @@ body.admin-mode{background:#f5f7f9;background-image:none;color:#24352e}.workspac
 /* Keep the expanded workspace navigation usable on shorter screens. */
 .workspace-sidebar .workspace-nav{min-height:0;flex:1;overflow-y:auto;scrollbar-width:thin;padding-bottom:12px}
 .workspace-sidebar-bottom{flex-shrink:0}
+
+/* Consistent workspace forms and page hierarchy. */
+.workspace-content{color:#244438}
+.workspace-content>section>h2{font-size:28px;line-height:1.25;letter-spacing:-.9px;margin:0 0 12px}
+.workspace-content>section>p{font-size:14px;line-height:1.8;color:#6a7d6b;max-width:850px;margin-bottom:22px}
+.workspace-content .admin-card{background:#fff;border:1px solid #e1e8df;border-radius:12px;padding:27px;margin:24px 0;box-shadow:0 3px 12px #193c3503}
+.workspace-content .admin-card h2{font-size:24px;letter-spacing:-.7px;line-height:1.3}
+.workspace-content .admin-card h3{font-size:18px;line-height:1.5;letter-spacing:-.3px;color:#2e4c3a}
+.workspace-content .admin-card p{font-size:13px;line-height:1.8;color:#71816d}
+.workspace-content .admin-card label{font-size:13px;font-weight:500;line-height:1.65;margin:19px 0;color:#506a48}
+.workspace-content .admin-card input,.workspace-content .admin-card textarea,.workspace-content .admin-card select{padding:12px 13px;border-radius:7px;border-color:#dce5d7;background:#fcfdfb;font-size:14px;line-height:1.5;color:#355132}
+.workspace-content .admin-card input:focus,.workspace-content .admin-card textarea:focus,.workspace-content .admin-card select:focus{outline:2px solid #8da67d;outline-offset:2px}
+.workspace-content .form-row{gap:20px}.workspace-content .button{border-radius:7px;font-size:13px;min-height:42px;box-shadow:none}
+.workspace-content .testimonial-editor{border-radius:10px;padding:24px;background:#fbfcfa;border-color:#e3e9df}
+.workspace-content .management-table-wrap{border-color:#e1e8df;border-radius:10px}
+.workspace-content .management-table th{padding:14px 17px;background:#f2f6ed;font-size:10px;letter-spacing:.9px;color:#6c815d}
+.workspace-content .management-table td{padding:17px;font-size:13px;line-height:1.75;border-color:#e7ece3}
+.workspace-content .management-table td>small{font-size:11px;line-height:1.7;margin-top:4px}
+.workspace-content .admin-save{padding:17px 0;gap:20px;font-size:12px}
+@media(max-width:760px){.workspace-content .admin-card{padding:22px;margin:20px 0}.workspace-content .testimonial-editor{padding:18px}.workspace-content>section>h2{font-size:25px}.workspace-content .form-row{grid-template-columns:1fr;gap:0}.workspace-content .admin-card label{margin:16px 0}.workspace-content .management-table td{padding:15px}}
