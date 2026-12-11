@@ -1,26 +1,11 @@
 import React,{useEffect,useState} from 'react';
 import {Plane} from 'lucide-react';
-
-export default function TypedText({text}) {
-  const [count,setCount]=useState(0);
-  useEffect(()=>{
-    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){setCount(text.length);return;}
-    setCount(0);
-    let index=0;
-    let deleting=false;
-    let timer=setTimeout(function type(){
-      if(!text.length)return;
-      index+=deleting?-1:1;
-      setCount(index);
-      let delay=deleting?35:65;
-      if(index===text.length){deleting=true;delay=2200;}
-      else if(index===0){deleting=false;delay=600;}
-      timer=setTimeout(type,delay);
-    },450);
-    return ()=>clearTimeout(timer);
-  },[text]);
-  return <span className="typed-text" aria-label={text}>
-    <span className="typed-text-space" aria-hidden="true">{text}</span>
-    <span className={'typed-text-visible'+(count<text.length?' is-typing':'')} aria-hidden="true">{Array.from(text.slice(0,count)).map((letter,index)=><span className="skywriting-letter" key={index}>{letter}</span>)}<span className="skywriting-plane"><span className="skywriting-trail"/><Plane className="typing-cursor" aria-hidden="true"/></span></span>
-  </span>;
+export default function TypedText({text}){
+ const [count,setCount]=useState(0),[fading,setFading]=useState(false);
+ useEffect(()=>{
+  const preference=window.matchMedia('(prefers-reduced-motion: reduce)');let timer;let stopped=false;
+  function start(){clearTimeout(timer);setFading(false);if(preference.matches){setCount(text.length);return}let index=0;setCount(0);function type(){if(stopped)return;index++;setCount(index);if(index<text.length)timer=setTimeout(type,55);else timer=setTimeout(()=>{setFading(true);timer=setTimeout(start,450)},4200)}if(text.length)timer=setTimeout(type,550)}
+  start();preference.addEventListener('change',start);return()=>{stopped=true;clearTimeout(timer);preference.removeEventListener('change',start)};
+ },[text]);
+ return <span className="typed-text refined-typing" aria-label={text}><span className="typed-text-space" aria-hidden="true">{text}<span className="plane-space"> <Plane/></span></span><span className={'typed-text-visible'+(fading?' is-fading':'')} aria-hidden="true">{text.slice(0,count)}<Plane className="refined-plane"/></span></span>;
 }

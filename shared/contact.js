@@ -1,0 +1,1 @@
+export const introductoryWhatsAppUrl='https://wa.me/254794401700?text='+encodeURIComponent('Hello Pathway, I would like a free 15-minute introductory WhatsApp call. Please let me know when an adviser is available so we can arrange the call.');

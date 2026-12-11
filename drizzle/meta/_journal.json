@@ -29,6 +29,41 @@
       "when": 1795640500000,
       "tag": "0003_questions",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796947200000,
+      "tag": "0004_call_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796947300000,
+      "tag": "0005_consultation_bookings",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796947400000,
+      "tag": "0006_booking_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796947500000,
+      "tag": "0007_booking_meet_link",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1796947600000,
+      "tag": "0008_team_feedback",
+      "breakpoints": true
     }
   ]
 }

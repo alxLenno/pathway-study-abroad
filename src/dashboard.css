@@ -16,3 +16,7 @@ body.admin-mode{background:#f5f7f9;background-image:none;color:#24352e}.workspac
 .workspace-content .questions-manager .management-table th:last-child,.workspace-content .questions-manager .management-table td:last-child{min-width:160px}
 .workspace-content .questions-manager .management-table td{overflow-wrap:break-word;word-break:normal}
 @media(max-width:760px){.workspace-content .management-table{min-width:760px}.workspace-content .management-table td{padding:16px}.workspace-content .management-table td a{word-break:normal;overflow-wrap:break-word}}
+
+/* Keep the expanded workspace navigation usable on shorter screens. */
+.workspace-sidebar .workspace-nav{min-height:0;flex:1;overflow-y:auto;scrollbar-width:thin;padding-bottom:12px}
+.workspace-sidebar-bottom{flex-shrink:0}
