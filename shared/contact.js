@@ -1,1 +1,1 @@
-export const introductoryWhatsAppUrl='https://wa.me/254794401700?text='+encodeURIComponent('Hello Pathway, I would like a free 15-minute introductory WhatsApp call. Please let me know when an adviser is available so we can arrange the call.');
+export const introductoryWhatsAppUrl='https://wa.me/254794401700?text='+encodeURIComponent('Hello Pathway, I need scholarship support for opportunities at home or abroad. Please connect me with an available adviser and share the paid services and fees. I would like to start with the free 15-minute introduction.');

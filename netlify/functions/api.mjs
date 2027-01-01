@@ -1,10 +1,12 @@
+import {workerAPIURL} from '../lib/api-url.mjs';
+import {readPdf} from '../../server/pdf-reader.mjs';
 import worker from '../../worker/index.js';
 import{databaseAdapter,getPool}from'../lib/database.mjs';
 import{ready,validPassword,sessionCookie,validSession,logoutCookie}from'../lib/auth.mjs';
 import{createHash}from'node:crypto';
 const json=(data,status=200,headers={})=>Response.json(data,{status,headers:{'Cache-Control':'no-store',...headers}});
 export default async(request,context)=>{
- const url=new URL(request.url);const path=url.pathname.startsWith('/api/')?url.pathname:'/api/'+url.pathname.split('/.netlify/functions/api/')[1];
+ const url=new URL(request.url);const apiURL=workerAPIURL(request.url),path=apiURL.pathname;
 
  if(path==='/api/login'||path==='/api/logout'){
   if(request.method!=='POST')return json({error:'Method not allowed.'},405);
@@ -24,8 +26,7 @@ export default async(request,context)=>{
  const headers=new Headers(request.headers);for(const key of [...headers.keys()])if(key.toLowerCase().startsWith('oai-authenticated-'))headers.delete(key);
  headers.delete('cf-connecting-ip');headers.set('cf-connecting-ip',context.ip||'unknown');
  if(validSession(request,process.env))headers.set('oai-authenticated-user-email','netlify-owner');
- const apiURL=new URL(path,url.origin);
  const forwarded=new Request(apiURL,{method:request.method,headers,...(!['GET','HEAD'].includes(request.method)?{body:await request.text()}:{})});
- const env={...process.env,ADMIN_EMAIL:'netlify-owner',DB:databaseAdapter()};
+ const env={...process.env,ADMIN_EMAIL:'netlify-owner',DB:databaseAdapter(),PDF_TEXT_READER:readPdf};
  try{return await worker.fetch(forwarded,env)}catch{return json({error:'The service is temporarily unavailable. Please try again shortly.'},503)}
 };

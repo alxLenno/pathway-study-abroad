@@ -8,3 +8,5 @@ dist/
 .netlify/
 tmp/
 .local-preview.db*
+
+.local-payment-key

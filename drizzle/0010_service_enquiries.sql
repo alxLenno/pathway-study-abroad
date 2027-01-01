@@ -1,0 +1,3 @@
+CREATE TABLE service_enquiries(id TEXT PRIMARY KEY, service_id TEXT NOT NULL, service_title TEXT NOT NULL, service_kind TEXT NOT NULL, price_snapshot TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL, message TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','contacted','quoted','in_progress','completed','closed')), notes TEXT NOT NULL DEFAULT '', created_at BIGINT NOT NULL, consent_at BIGINT NOT NULL, ip_hash TEXT NOT NULL);
+CREATE INDEX service_enquiries_status_idx ON service_enquiries(status,created_at);
+CREATE INDEX service_enquiries_rate_idx ON service_enquiries(ip_hash,created_at);

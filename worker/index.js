@@ -1,3 +1,10 @@
+import {paymentsApi} from './payments.js';
+import {serviceEnquiriesApi} from './service-enquiries.js';
+import {validServiceCatalogue} from '../shared/service-catalogue.js';
+import {notificationsApi} from './notifications.js';
+import {isScholarshipExpired} from '../shared/scholarship-deadline.js';
+import {scholarshipExtract} from './scholarship-extract.js';
+import {scholarshipImport} from './scholarship-import.js';
 import {teamSession,teamApi} from './team.js';
 import {feedbackApi} from './feedback.js';
 import {bookingsApi} from './bookings.js';
@@ -14,9 +21,14 @@ export default {async fetch(request,env){
  const actor=await teamSession(request,env);const owner=headerOwner&&!actor;const allowed=owner||!!actor;if(actor)env={...env,TEAM_MEMBER_ID:actor.member_id,TEAM_ACCOUNT_ID:actor.id};
  if(env.LOCAL_PREVIEW&&url.pathname==='/api/logout'&&request.method==='POST')return Response.json({ok:true},{headers:{'Set-Cookie':'pathway_team=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'}});
  if(['/api/team','/api/team-login'].includes(url.pathname))return teamApi(request,env,owner);
+ if(url.pathname==='/api/scholarship-extract')return scholarshipExtract(request,env,owner);
+ if(url.pathname==='/api/scholarship-import')return scholarshipImport(request,owner);
  if(url.pathname==='/api/feedback')return feedbackApi(request,env,allowed);
  if(url.pathname==='/api/bookings')return bookingsApi(request,env,allowed);
  if(url.pathname==='/api/call-requests')return callRequests(request,env,allowed);
+ if(url.pathname.startsWith('/api/payments'))return paymentsApi(request,env,owner);
+ if(url.pathname==='/api/service-enquiries')return serviceEnquiriesApi(request,env,allowed);
+ if(url.pathname==='/api/notifications')return notificationsApi(request,env,allowed,owner);
  if(url.pathname==='/api/dashboard')return dashboardApi(request,env,allowed);
  if(['/api/questions','/api/faqs'].includes(url.pathname))return questionsApi(request,env,allowed);
  if(url.pathname==='/api/study-plans')return plansDashboard(request,env,allowed);
@@ -25,13 +37,13 @@ export default {async fetch(request,env){
  if(url.pathname==='/api/content'){
   if(request.method==='GET'){
    const row=await env.DB.prepare('SELECT content FROM site_content WHERE id = 1').first();
-   const content=row?JSON.parse(row.content):null;if(content&&!allowed&&Array.isArray(content.scholarships))content.scholarships=content.scholarships.filter(s=>s.published);return json(content);
+   const content=row?JSON.parse(row.content):null;if(content&&!allowed&&Array.isArray(content.scholarships))content.scholarships=content.scholarships.filter(s=>s.published&&!isScholarshipExpired(s));return json(content);
   }
   if(request.method==='PUT'){
    if(!owner)return json({error:'Sign in with the site owner account to edit content.'},403);
    if(request.headers.get('origin')!==url.origin)return json({error:'Invalid request origin.'},403);
    if(!request.headers.get('content-type')?.includes('application/json'))return json({error:'JSON required.'},415);
-   const text=await request.text();if(text.length>700000)return json({error:'Content is too large.'},413);
+   const text=await request.text();if(text.length>4000000)return json({error:'Content is too large.'},413);
    let data;try{data=JSON.parse(text)}catch{return json({error:'Invalid JSON.'},400)}
    if(!data || typeof data!=='object'||Array.isArray(data))return json({error:'Invalid content.'},400);
    const fields=['brand','heroTitle','heroAccent','heroDescription','email','phone','address','whatsapp','instagram','tiktok'];
@@ -51,7 +63,8 @@ export default {async fetch(request,env){
      cleaned.consultations.members=c.members.map(m=>({id:m.id,name:m.name.trim(),role:m.role,slots:[...new Set(m.slots.map(s=>new Date(s).toISOString()))].sort()}));
     }else cleaned.consultations.slots=[...new Set(c.slots.map(s=>new Date(s).toISOString()))].sort();
    }
-   if(data.scholarships!==undefined){const list=data.scholarships;if(!Array.isArray(list)||list.length>100||list.some(s=>!s||['id','title','provider','country','level','subject','funding','eligibility','deadline','url','checked'].some(k=>typeof s[k]!=='string'||s[k].length>(k==='url'?2000:1000))||!s.id||!s.title.trim()||!s.eligibility.trim()||!/^https:\/\//.test(s.url)||typeof s.published!=='boolean')||new Set(list.map(s=>s.id)).size!==list.length)return json({error:'Check scholarship details and official HTTPS URLs (maximum 100 listings).'},400);cleaned.scholarships=list.map(s=>Object.fromEntries(['id','title','provider','country','level','subject','funding','eligibility','deadline','url','checked','published'].map(k=>[k,s[k]])));}
+   if(data.serviceCatalogue!==undefined){if(!validServiceCatalogue(data.serviceCatalogue))return json({error:'Check service titles, pricing, inclusions and availability (maximum 40 offers).'},400);cleaned.serviceCatalogue=data.serviceCatalogue;}
+   if(data.scholarships!==undefined){const list=data.scholarships;if(!Array.isArray(list)||list.length>500||list.some(s=>!s||['id','title','provider','country','level','subject','funding','eligibility','deadline','url','checked'].some(k=>typeof s[k]!=='string'||s[k].length>(k==='url'?2000:1000))||!s.id||!s.title.trim()||!s.eligibility.trim()||!/^https:\/\//.test(s.url)||typeof s.published!=='boolean')||new Set(list.map(s=>s.id)).size!==list.length)return json({error:'Check scholarship details and official HTTPS URLs (maximum 500 listings).'},400);if(list.some(s=>['studyCountries','eligibleNationalities'].some(k=>s[k]!==undefined&&(typeof s[k]!=='string'||s[k].length>1000))))return json({error:'Check study countries and eligible nationalities.'},400);if(list.some(s=>s.extraction!==undefined&&(typeof s.extraction!=='string'||s.extraction.length>15000)))return json({error:'Invalid extraction evidence.'},400);cleaned.scholarships=list.map(s=>({...Object.fromEntries(['id','title','provider','country','level','subject','funding','eligibility','deadline','url','checked','published'].map(k=>[k,s[k]])),extraction:s.extraction||'',studyCountries:s.studyCountries||'',eligibleNationalities:s.eligibleNationalities||''}));}
    const destinations=data.destinations??defaultDestinations;
    if(!Array.isArray(destinations)||destinations.length>30)return json({error:'Maximum 30 destinations.'},400);
    if(destinations.some(d=>!d||['name','region','tag','text','image'].some(k=>typeof d[k]!=='string')||!d.name.trim()||!d.region.trim()||d.name.length>120||d.region.length>60||d.tag.length>200||d.text.length>3000||d.image.length>2000||!(/^(https:\/\/|\/images\/)/i.test(d.image))))return json({error:'Each destination needs a name, region, description, and HTTPS image URL.'},400);

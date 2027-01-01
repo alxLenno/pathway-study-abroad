@@ -1,6 +1,7 @@
 const planResponse=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const statuses=['new','contacted','in_progress','closed'];
-const destinations=['United Kingdom','Canada','Australia','Germany','I’m still exploring'];
+import {defaultDestinations} from '../shared/destinations.js';
+const destinations=[...defaultDestinations.map(d=>d.name),'My own country','I’m still exploring'];
 const levels=['Foundation','Undergraduate','Postgraduate','Research / PhD'];
 const intakes=['2027','2028','Still deciding'];
 const hashValue=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('');
@@ -13,7 +14,7 @@ export async function plansDashboard(request,env,allowed){
   const offset=Math.max(0,Math.min(1000000,Number.parseInt(url.searchParams.get('offset')||'0',10)||0));
   const where='WHERE (? = \'all\' OR status = ?) AND (LOWER(name) LIKE ? OR LOWER(email) LIKE ? OR LOWER(destination) LIKE ?)';
   const args=[status,status,search,search,search];
-  const results=await env.DB.prepare('SELECT id, name, email, phone, destination, level, intake, status, created_at FROM study_plans '+where+' ORDER BY created_at DESC, id DESC LIMIT 25 OFFSET ?').bind(...args,offset).all();
+  const results=await env.DB.prepare('SELECT id, name, email, phone, destination, level, intake, status, created_at, assessment_details FROM study_plans '+where+' ORDER BY created_at DESC, id DESC LIMIT 25 OFFSET ?').bind(...args,offset).all();
   const count=await env.DB.prepare('SELECT COUNT(*) AS total FROM study_plans '+where).bind(...args).first();
   const summary=await env.DB.prepare('SELECT status, COUNT(*) AS count FROM study_plans GROUP BY status').bind().all();
   return planResponse({plans:results.results,total:Number(count.total),offset,pageSize:25,summary:Object.fromEntries(summary.results.map(row=>[row.status,Number(row.count)]))});
@@ -36,9 +37,10 @@ export async function plansDashboard(request,env,allowed){
  if(!destinations.includes(clean.destination)||!levels.includes(clean.level)||!intakes.includes(clean.intake))return planResponse({error:'Choose valid study preferences.'},400);
  if(data.consent!==true)return planResponse({error:'Please agree to share your plan with the admissions team.'},400);
  if(data.website)return planResponse({error:'Unable to save this submission.'},400);
+ const details={};if(data.kind==='assessment'){for(const [key,max] of Object.entries({residence:100,qualification:300,subject:200,funding:100,context:1000})){if(typeof data[key]!=='string'||data[key].length>max||(key!=='context'&&!data[key].trim()))return planResponse({error:'Please check your '+key+'.'},400);details[key]=data[key].trim()}if(!clean.phone)return planResponse({error:'Enter a contact phone number.'},400);details.kind='assessment'}
  const existing=await env.DB.prepare('SELECT id FROM study_plans WHERE id = ?').bind(data.id).first();if(existing)return planResponse({ok:true,id:data.id});
  const now=Date.now();const ip=await hashValue((env.ADMIN_PASSWORD||env.ADMIN_EMAIL||'local')+(request.headers.get('cf-connecting-ip')||'unknown'));
- const result=await env.DB.prepare('INSERT INTO study_plans (id, name, email, phone, destination, level, intake, status, created_at, consent_at, ip_hash) SELECT ?, ?, ?, ?, ?, ?, ?, \'new\', ?, ?, ? WHERE (SELECT COUNT(*) FROM study_plans WHERE ip_hash = ? AND created_at > ?) < 10 AND (SELECT COUNT(*) FROM study_plans WHERE email = ? AND created_at > ?) < 5 ON CONFLICT(id) DO NOTHING').bind(data.id,clean.name,clean.email,clean.phone,clean.destination,clean.level,clean.intake,now,now,ip,ip,now-3600000,clean.email,now-86400000).run();
+ const result=await env.DB.prepare('INSERT INTO study_plans (id, name, email, phone, destination, level, intake, status, created_at, consent_at, ip_hash, assessment_details) SELECT ?, ?, ?, ?, ?, ?, ?, \'new\', ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM study_plans WHERE ip_hash = ? AND created_at > ?) < 10 AND (SELECT COUNT(*) FROM study_plans WHERE email = ? AND created_at > ?) < 5 ON CONFLICT(id) DO NOTHING').bind(data.id,clean.name,clean.email,clean.phone,clean.destination,clean.level,clean.intake,now,now,ip,JSON.stringify(details),ip,now-3600000,clean.email,now-86400000).run();
  if(!result.meta?.changes){const duplicate=await env.DB.prepare('SELECT id FROM study_plans WHERE id = ?').bind(data.id).first();if(duplicate)return planResponse({ok:true,id:data.id});return planResponse({error:'You have submitted several plans. Please try again later or download your PDF only.'},429)}
  return planResponse({ok:true,id:data.id},201);
 }

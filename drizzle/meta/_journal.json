@@ -64,6 +64,48 @@
       "when": 1796947600000,
       "tag": "0008_team_feedback",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797033600000,
+      "tag": "0009_scholarship_assessments",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1797033700000,
+      "tag": "0010_service_enquiries",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1797033800000,
+      "tag": "0011_payments",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1798588800000,
+      "tag": "0012_payment_environments",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1798588900000,
+      "tag": "0013_daraja_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1798813000000,
+      "tag": "0014_daraja_receipt",
+      "breakpoints": true
     }
   ]
 }

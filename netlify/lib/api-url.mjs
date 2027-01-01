@@ -1,0 +1,1 @@
+export function workerAPIURL(source){const url=new URL(source);const path=url.pathname.startsWith('/api/')?url.pathname:'/api/'+url.pathname.split('/.netlify/functions/api/')[1];const target=new URL(path,url.origin);target.search=url.search;return target}
