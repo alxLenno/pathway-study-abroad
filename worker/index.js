@@ -1,3 +1,4 @@
+import {emailApi} from './email.js';
 import {paymentsApi} from './payments.js';
 import {serviceEnquiriesApi} from './service-enquiries.js';
 import {validServiceCatalogue} from '../shared/service-catalogue.js';
@@ -26,6 +27,7 @@ export default {async fetch(request,env){
  if(url.pathname==='/api/feedback')return feedbackApi(request,env,allowed);
  if(url.pathname==='/api/bookings')return bookingsApi(request,env,allowed);
  if(url.pathname==='/api/call-requests')return callRequests(request,env,allowed);
+ if(url.pathname==='/api/email')return emailApi(request,env,owner);
  if(url.pathname.startsWith('/api/payments'))return paymentsApi(request,env,owner);
  if(url.pathname==='/api/service-enquiries')return serviceEnquiriesApi(request,env,allowed);
  if(url.pathname==='/api/notifications')return notificationsApi(request,env,allowed,owner);

@@ -25,7 +25,7 @@ The current API is JavaScript and uses an SQLite/D1-style database adapter. Netl
 
 **PythonAnywhere:** React's compiled frontend can be served there, but the current backend cannot be uploaded and run unchanged. Payments, admin and data features require a Python backend port or a separately hosted API. Read [PythonAnywhere compatibility and deployment notes](PYTHONANYWHERE_SETUP.md) before uploading.
 
-Email remains optional; see [email setup](EMAIL_SETUP.md). Email sending is disabled unless explicitly enabled on the server.
+Gmail customer emails are configured under Dashboard → Email; see [Gmail setup](GMAIL_SETUP.md). They send service and unpaid payment details after the customer submits the checkout form. Legacy Resend study-plan email remains separate and paused; see [legacy email setup](EMAIL_SETUP.md).
 
 ## Validation
 

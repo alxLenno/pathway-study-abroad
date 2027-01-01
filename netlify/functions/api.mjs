@@ -1,3 +1,4 @@
+import {sendGmailMessage,verifyGmailConnection} from '../../server/gmail-smtp.mjs';
 import {workerAPIURL} from '../lib/api-url.mjs';
 import {readPdf} from '../../server/pdf-reader.mjs';
 import worker from '../../worker/index.js';
@@ -27,6 +28,6 @@ export default async(request,context)=>{
  headers.delete('cf-connecting-ip');headers.set('cf-connecting-ip',context.ip||'unknown');
  if(validSession(request,process.env))headers.set('oai-authenticated-user-email','netlify-owner');
  const forwarded=new Request(apiURL,{method:request.method,headers,...(!['GET','HEAD'].includes(request.method)?{body:await request.text()}:{})});
- const env={...process.env,ADMIN_EMAIL:'netlify-owner',DB:databaseAdapter(),PDF_TEXT_READER:readPdf};
+ const env={...process.env,ADMIN_EMAIL:'netlify-owner',DB:databaseAdapter(),PDF_TEXT_READER:readPdf,SEND_GMAIL_MESSAGE:sendGmailMessage,VERIFY_GMAIL_CONNECTION:verifyGmailConnection};
  try{return await worker.fetch(forwarded,env)}catch{return json({error:'The service is temporarily unavailable. Please try again shortly.'},503)}
 };

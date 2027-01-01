@@ -1,3 +1,4 @@
+import {emailCheckout} from './email.js';
 import{defaultServiceCatalogue,fixedServiceUSD}from'../shared/service-catalogue.js';
 export const enquiryStatuses=['new','contacted','quoted','in_progress','completed','closed'];
 const reply=(d,s=200)=>Response.json(d,{status:s,headers:{'Cache-Control':'no-store'}});
@@ -11,6 +12,6 @@ async function checkoutEnquiry(env,d){
  if(!usd)return reply({error:'Please request a quote for this service.'},400);
  const now=Date.now();
  await env.DB.prepare("INSERT INTO payment_invoices(id,token,reference_kind,reference_id,title,name,email,usd_minor,kes_minor,created_at,expires_at) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING").bind(crypto.randomUUID(),crypto.randomUUID(),'enquiry',source.id,source.service_title,source.name,source.email,Math.round(Number(usd)*100),0,now,now+72*3600000).run();
- const invoice=await env.DB.prepare("SELECT token FROM payment_invoices WHERE reference_kind='enquiry' AND reference_id=? AND status IN ('pending','processing','paid')").bind(source.id).first();
- return invoice?reply({ok:true,id:d.id,checkoutUrl:'/checkout?invoice='+invoice.token},201):reply({error:'Unable to create checkout.'},409);
+ const invoice=await env.DB.prepare("SELECT * FROM payment_invoices WHERE reference_kind='enquiry' AND reference_id=? AND status IN ('pending','processing','paid')").bind(source.id).first();
+ if(!invoice)return reply({error:'Unable to create checkout.'},409);const row=await env.DB.prepare('SELECT content FROM site_content WHERE id=1').bind().first();const catalogue=row?JSON.parse(row.content).serviceCatalogue??defaultServiceCatalogue:defaultServiceCatalogue;const delivery=await emailCheckout(env,invoice,catalogue.find(s=>s.id===source.service_id));return reply({ok:true,id:d.id,checkoutUrl:'/checkout?invoice='+invoice.token,emailStatus:delivery.status},201);
 }

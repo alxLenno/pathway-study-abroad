@@ -1,0 +1,2 @@
+CREATE TABLE email_settings(id INTEGER PRIMARY KEY,encrypted TEXT NOT NULL,updated_at BIGINT NOT NULL);
+CREATE TABLE email_outbox(id TEXT PRIMARY KEY,entity_id TEXT NOT NULL,kind TEXT NOT NULL,recipient TEXT NOT NULL,subject TEXT NOT NULL,body TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('queued','sending','sent','failed','uncertain')),created_at BIGINT NOT NULL,attempted_at BIGINT NOT NULL DEFAULT 0,sent_at BIGINT NOT NULL DEFAULT 0,last_error TEXT NOT NULL DEFAULT '',UNIQUE(entity_id,kind));
