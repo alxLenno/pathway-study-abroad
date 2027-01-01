@@ -1,4 +1,4 @@
-# Pathway — Study & Scholarships
+# GG Consult — Study Abroad & Admissions Coaching
 
 React/Vite website and admissions workspace for paid scholarship and application support across East Africa and abroad.
 

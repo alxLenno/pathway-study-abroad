@@ -1,0 +1,22 @@
+/* GG Consult identity. Original logo artwork is preserved in /branding. */
+:root{--gg-blue:#2a8fe6;--gg-sky:#1c99ec;--gg-navy:#0b2e50;--gg-action:#1566ae;--gg-wash:#f3f8fd;color:#15334f;background:#fff}
+body{color:#15334f;background-color:#fff}
+.gg-brand,.logo.gg-brand,.workspace-brand.gg-brand,.checkout-brand.gg-brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;flex-shrink:0;color:#123958;line-height:1.2;font-family:'DM Sans',sans-serif;letter-spacing:normal}
+.gg-brand .gg-brand-mark{display:block;width:43px;height:49px;flex-shrink:0;overflow:hidden}
+.gg-brand .gg-brand-copy{display:block;min-width:0}
+.gg-brand .gg-brand-copy>strong{display:block;text-transform:uppercase;font-size:23px;font-weight:700;letter-spacing:3px;color:#173752;line-height:1.2}
+.gg-brand .gg-brand-copy>small{display:block;font-size:8px;font-weight:600;letter-spacing:1.05px;line-height:1.7;text-transform:uppercase;margin-top:7px;color:#53748f}
+.sticky-top,.sticky-top header{background:#fff;background-image:none}
+.announcement{background:var(--gg-navy);color:#e7f3ff}.announcement .social-links a,.announcement .social-placeholder{color:#e7f3ff}
+.public-home{--ink:#14334f;--accent:#1566ae;--home-muted:#5a7288;--home-line:#dce7f1;color:var(--ink)}
+.public-home .hero{background:#fff}.public-home .hero h1{color:var(--gg-navy)}.public-home .hero h1 em,.public-home .hero h1 .typed-text{color:#1677c8}
+.button,.public-home .button,.public-home .service-quote-action{background:var(--gg-action);border-color:var(--gg-action);color:#fff}.button:hover,.public-home .button:hover,.public-home .service-quote-action:hover{background:#10548f;border-color:#10548f}
+.public-home .service-offer{background:#fff;border-color:#dce6ef}.public-home .service-offer h3{color:#143957}.public-home .service-offer-price{color:#146bb3}.public-home .service-offer-expand{color:#175c96}.public-home .service-inclusions-symbol{color:#2a8fe6}
+.public-home .benefits,.public-home .service-pricing-guide{color:#466680;border-color:#dce7f1}.public-home .section-top h2{color:#143957}.public-home .eyebrow{color:#376d98}
+.public-home .cta{background:var(--gg-navy);color:#fff}.public-home .cta h2,.public-home .cta p{color:#fff}.public-home .cta .eyebrow{color:#a2d4ff}.public-home .cta .button{background:#fff;border-color:#fff;color:#145b96}
+.workspace-sidebar{background:#0b2e50;color:#dbeaff}.workspace-brand.gg-brand{padding:0 5px 24px;gap:10px}.workspace-brand.gg-brand .gg-brand-mark{width:35px;height:42px;background:white;border-radius:6px;padding:3px}.workspace-brand.gg-brand .gg-brand-copy>strong{font-size:18px;letter-spacing:2px;color:#fff}.workspace-brand.gg-brand .gg-brand-copy>small{font-size:7px;letter-spacing:1px;color:#c0d9ee;margin-top:6px}
+.workspace-nav button.is-current{background:#1c4a72;color:#fff}.workspace-nav button.is-current .nav-active-mark{background:#4aaaf8}.workspace-switcher{border-color:#2e5272;background:#123a5d}.workspace-switcher strong{color:#f3f8ff}.workspace-switcher small{color:#aac5db}
+.checkout-page{background:#f3f8fd;color:#183d5d}.checkout-brand.gg-brand{display:flex;max-width:620px;margin:0 auto 24px}.checkout-card{border-color:#d9e6f0}.checkout-invoice{background:#eff6fc}.checkout-invoice h2{color:#183d5d}.checkout-success{color:#1566ae}.checkout-test-note{background:#eef7ff;color:#496d8b;border-color:#d8e9f7}
+.floating-contact-trigger,.floating-call-button{background:var(--gg-action)}
+footer{background:#f8fbfe;border-top-color:#dce7f1}
+@media(max-width:600px){.gg-brand,.logo.gg-brand{gap:9px}.gg-brand .gg-brand-mark{width:33px;height:39px}.gg-brand .gg-brand-copy>strong{font-size:19px;letter-spacing:2.2px}.gg-brand .gg-brand-copy>small{font-size:6.5px;letter-spacing:.7px;max-width:176px;margin-top:5px}.sticky-top header{padding-left:18px;padding-right:18px}.workspace-brand.gg-brand .gg-brand-copy>strong{font-size:18px}.checkout-brand.gg-brand{margin-bottom:22px}}
